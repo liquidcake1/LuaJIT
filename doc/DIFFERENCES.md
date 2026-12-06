@@ -159,3 +159,12 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Safety:** the change has an effect on constant values only. Allocation sizes use the same values in both cases.
 - **Source:** `src/lib_ffi.c`, `src/lj_cparse.c`, `src/lj_ctype.c`, `src/lj_ctype.h`.
 - **Test:** `016_ffi_ref_sizes.lua`.
+
+### D16. fp:seek() does not convert a string offset
+
+- **Area:** `file:seek()`.
+- **Noita:** a string offset gives the error `bad argument #3 to '?' (number expected, got string)`.
+- **Upstream:** commit `d508715a` converts a numeric string to a number.
+- **Safety:** the old code checks the type and gives an error.
+- **Source:** `src/lib_io.c`, `src/Makefile.dep`.
+- **Test:** `009_fp_seek_string.lua`.
