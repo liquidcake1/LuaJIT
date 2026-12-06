@@ -178,3 +178,12 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Safety:** the loader reads the same format in both cases. The missing keys are set at run time.
 - **Source:** `src/lj_bcwrite.c`.
 - **Test:** `017_dump_template_tables.lua`.
+
+### D18. Version is 2.0.4
+
+- **Area:** `jit.version`, `jit.version_num`, the `luaJIT_version_*` symbol and the `luajit` banner.
+- **Noita:** `LuaJIT 2.0.4` and `20004`.
+- **Upstream:** commit `50e0fa03` uses rolling releases. The version is `LuaJIT 2.0.<release>` and `jit.version_num` is `20099`.
+- **Note:** the version does not identify this DLL. Use the SHA-256 hash in `build/lua51.dll.sha256` from the release build.
+- **Source:** `src/luajit_rolling.h`.
+- **Test:** `026_jit_version.lua`.

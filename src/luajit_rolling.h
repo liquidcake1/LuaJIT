@@ -30,9 +30,10 @@
 
 #include "lua.h"
 
-#define LUAJIT_VERSION		"LuaJIT 2.0.ROLLING"
-#define LUAJIT_VERSION_NUM	20099  /* Deprecated. */
-#define LUAJIT_VERSION_SYM	luaJIT_version_2_0_ROLLING
+/* Noita (2.0.4): Lua code can read jit.version and jit.version_num. */
+#define LUAJIT_VERSION		"LuaJIT 2.0.4"
+#define LUAJIT_VERSION_NUM	20004  /* Deprecated. */
+#define LUAJIT_VERSION_SYM	luaJIT_version_2_0_4
 #define LUAJIT_COPYRIGHT	"Copyright (C) 2005-2026 Mike Pall"
 #define LUAJIT_URL		"https://luajit.org/"
 
