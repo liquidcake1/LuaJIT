@@ -1,5 +1,10 @@
 # LuaJIT for Noita
 
+Right now it's just pure Claude output, but the changes look OK, and I am able
+to run Noita against the built DLL, at least on Linux.
+
+Everything below is LLM output and should be treated as such.
+
 This repository makes `lua51.dll` for the game Noita.
 
 Noita uses LuaJIT 2.0.4 from 2015. Upstream LuaJIT has many fixes since then.
