@@ -314,7 +314,7 @@ Thus all JIT compiler fixes stay. There is one exception:
 | `c63a1607` | 2024-09-29 | Remove ancient RtlUnwindEx workaround for MinGW64. | B | MinGW64 only |
 | `5141cbc2` | 2024-09-29 | Fix compiliation of getmetatable() for UDTYPE_IO_FILE. | J |  |
 | `811e448d` | 2024-11-28 | Fix detection of inconsistent renames due to sunk values. | J |  |
-| `e2e0b1dd` | 2024-12-16 | Force fallback source name for stripped bytecode. | N | 2.0 string.dump does not strip |
+| `e2e0b1dd` | 2024-12-16 | Force fallback source name for stripped bytecode. | N | 2.0 string.dump does not strip. Also, this DLL does not load bytecode (D19). |
 | `e8236561` | 2025-01-13 | Bump copyright date. | B | no code change in the DLL |
 | `9d777346` | 2025-01-13 | Reject negative getfenv()/setfenv() levels to prevent compiler warning. | N | tested, same |
 | `62e362af` | 2025-01-13 | Fix recording of BC_VARG. | J |  |

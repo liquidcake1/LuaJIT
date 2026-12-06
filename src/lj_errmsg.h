@@ -152,6 +152,7 @@ ERRDEF(XGSCOPE,	"<goto %s> jumps into the scope of local " LUA_QS)
 /* Bytecode reader errors. */
 ERRDEF(BCFMT,	"cannot load incompatible bytecode")
 ERRDEF(BCBAD,	"cannot load malformed bytecode")
+ERRDEF(BCOFF,	"cannot load bytecode: disabled in this build")
 
 #if LJ_HASFFI
 /* FFI errors. */

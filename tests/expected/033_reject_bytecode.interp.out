@@ -1,0 +1,7 @@
+true	true
+nil	cannot load bytecode: disabled in this build
+nil	cannot load malformed bytecode
+nil	cannot load bytecode: disabled in this build
+false	cannot load bytecode: disabled in this build
+nil	cannot load bytecode: disabled in this build
+2

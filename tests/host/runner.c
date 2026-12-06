@@ -5,6 +5,7 @@
 **   runner.exe <dll> <script.lua> [interp|hot|default]
 **   runner.exe <dll> --exports <symbols.txt>
 **   runner.exe <dll> --abi
+**   runner.exe <dll> --bytecode
 **
 ** The runner loads the DLL at run time. Thus one runner binary can test
 ** the original Noita DLL and the patched DLL with the same code.
@@ -164,6 +165,51 @@ static int abi_test(void)
   return 0;
 }
 
+/* Try to load bytecode through the C API with each mode.
+** The test DLL must reject all of them.
+*/
+static int bytecode_test(void)
+{
+  int (*p_luaL_loadbufferx)(lua_State *, const char *, size_t, const char *,
+			    const char *) = need("luaL_loadbufferx");
+  int (*p_luaL_loadstring)(lua_State *, const char *) = need("luaL_loadstring");
+  const char *(*p_lua_tolstring)(lua_State *, int, size_t *) =
+    need("lua_tolstring");
+  static const char *const modes[] = { NULL, "b", "bt", "t" };
+  lua_State *L = p_luaL_newstate();
+  char *buf = NULL;
+  size_t len = 0;
+  int i;
+  p_luaL_openlibs(L);
+  /* Make a dump with string.dump in Lua. */
+  {
+    const char *mk = "BC = string.dump(function() return 42 end)";
+    run(L, mk, strlen(mk), "=mk");
+  }
+  p_lua_getfield(L, LUA_GLOBALSINDEX, "BC");
+  {
+    const char *s = p_lua_tolstring(L, -1, &len);
+    buf = (char *)malloc(len);
+    memcpy(buf, s, len);
+  }
+  p_lua_settop(L, 0);
+  for (i = 0; i < 4; i++) {
+    int st = p_luaL_loadbufferx(L, buf, len, "=bc", modes[i]);
+    const char *msg = st ? p_lua_tolstring(L, -1, NULL) : "loaded";
+    printf("mode %s: status %d: %s\n", modes[i] ? modes[i] : "NULL", st,
+	   msg ? msg : "?");
+    p_lua_settop(L, 0);
+  }
+  {
+    int st = p_luaL_loadstring(L, buf);
+    printf("loadstring: status %d\n", st);
+    p_lua_settop(L, 0);
+  }
+  free(buf);
+  p_lua_close(L);
+  return 0;
+}
+
 int main(int argc, char **argv)
 {
   lua_State *L;
@@ -199,6 +245,8 @@ int main(int argc, char **argv)
   p_lua_close = need("lua_close");
   if (strcmp(argv[2], "--abi") == 0)
     return abi_test();
+  if (strcmp(argv[2], "--bytecode") == 0)
+    return bytecode_test();
 
   L = p_luaL_newstate();
   p_luaL_openlibs(L);

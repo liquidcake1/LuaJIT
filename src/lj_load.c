@@ -34,11 +34,18 @@ static TValue *cpparser(lua_State *L, lua_CFunction dummy, void *ud)
   UNUSED(dummy);
   cframe_errfunc(L->cframe) = -1;  /* Inherit error function. */
   bc = lj_lex_setup(L, ls);
-  if (ls->mode && !strchr(ls->mode, bc ? 'b' : 't')) {
+  /* Noita: never load bytecode, for all modes. LuaJIT has no bytecode
+  ** verifier. Crafted bytecode can read and write all memory.
+  */
+  if (bc) {
+    setstrV(L, L->top++, lj_err_str(L, LJ_ERR_BCOFF));
+    lj_err_throw(L, LUA_ERRSYNTAX);
+  }
+  if (ls->mode && !strchr(ls->mode, 't')) {
     setstrV(L, L->top++, lj_err_str(L, LJ_ERR_XMODE));
     lj_err_throw(L, LUA_ERRSYNTAX);
   }
-  pt = bc ? lj_bcread(ls) : lj_parse(ls);
+  pt = lj_parse(ls);
   fn = lj_func_newL_empty(L, pt, tabref(L->env));
   /* Don't combine above/below into one statement. */
   setfuncV(L, L->top++, fn);

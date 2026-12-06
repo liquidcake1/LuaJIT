@@ -187,3 +187,22 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Note:** the version does not identify this DLL. Use the SHA-256 hash in `build/lua51.dll.sha256` from the release build.
 - **Source:** `src/luajit_rolling.h`.
 - **Test:** `026_jit_version.lua`.
+
+## Local hardening
+
+These changes are not in upstream LuaJIT or in the Noita DLL.
+
+### D19. Bytecode is never loaded
+
+- **Area:** all load functions: `lua_load()`, `luaL_loadbuffer()`, `luaL_loadbufferx()`, `luaL_loadfile()`, `luaL_loadstring()`,
+  and thus `loadstring()`, `loadfile()`, `dofile()`, `load()` and `require()`.
+- **Noita:** a chunk that starts with the bytecode signature (`\27LJ`) is loaded as bytecode, unless the mode excludes `b`.
+- **Upstream:** the same as Noita.
+- **This DLL:** each load of a bytecode chunk fails with `cannot load bytecode: disabled in this build` (status `LUA_ERRSYNTAX`).
+  This is true for all modes, also for `"b"` and `"bt"`. `string.dump()` still makes bytecode.
+- **Reason:** LuaJIT 2.0 has no bytecode verifier. Crafted bytecode can read and write all memory.
+  A safe mod can supply a bytecode file without `loadstring()`, for example with `ModTextFileSetContent()`. The game then loads it with `dofile()`.
+  Noita does not ship bytecode files.
+- **Source:** `src/lj_load.c`, `src/lj_errmsg.h`.
+- **Test:** `033_reject_bytecode.lua`. `run.py` also calls `luaL_loadbufferx()` with each mode (`runner.exe --bytecode`).
+  `017_dump_template_tables.lua` compares the dump bytes, because it cannot load the dump.

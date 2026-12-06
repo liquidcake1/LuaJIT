@@ -134,6 +134,13 @@ def main():
     fails = 0
     # Noita imports these symbols. Noita calls the io_* ones with FILE *.
     imports = os.path.join(TESTS, "noita_imports.txt")
+    # The test DLL must reject bytecode for each mode (D19).
+    bc = _special(runner, a.dll, ["--bytecode"], work)
+    ok = "status 0" not in bc and bc.count("cannot load") == 4
+    fails += 0 if ok else 1
+    print(f"{'PASS' if ok else 'FAIL'}  bytecode")
+    if not ok:
+        print("  " + bc.rstrip().replace("\n", "\n  "))
     for what, args in (("exports", ["--exports", imports]), ("abi", ["--abi"])):
         new = _special(runner, a.dll, args, work)
         want = _special(runner, a.orig, args, work) if have_orig else None

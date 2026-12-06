@@ -100,6 +100,7 @@ The tests compare the DLL with the original Noita DLL. They run under Wine.
 
 Each case runs three times: with the JIT compiler off, with a hot loop setting, and with the default settings.
 The script also checks the exports that Noita imports, and it calls the exported `io_*` functions from C.
+It also makes sure that the DLL rejects bytecode for each load mode.
 
 If the original DLL is not available, the tests use the golden files in `tests/golden`.
 
