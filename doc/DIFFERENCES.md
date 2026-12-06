@@ -89,3 +89,12 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Safety:** the change has an effect on the GC work estimate only.
 - **Source:** `src/lj_gc.c`.
 - **Test:** `012_gc_step.lua`.
+
+### D9. No "proto" field in jit.util.funcinfo()
+
+- **Area:** `jit.util.funcinfo()`.
+- **Noita:** the result table of a Lua function has no `proto` field.
+- **Upstream:** commit `fb61f7cb` adds `proto`. Its value is an internal prototype object.
+- **Safety:** the change removes an internal object from Lua code. This does not make the DLL less safe.
+- **Source:** `src/lib_jit.c`.
+- **Test:** `013_funcinfo_proto.lua`.
