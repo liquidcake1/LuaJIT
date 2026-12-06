@@ -128,3 +128,13 @@ These changes undo an upstream commit, or give its old result with safe code.
   The new code negates with unsigned arithmetic. The result is the same as the MSVC result.
 - **Source:** `src/lj_strscan.c`.
 - **Test:** `006_tonumber_minus_zero.lua`.
+
+### D13. print() ignores __tostring of numbers
+
+- **Area:** `print()`.
+- **Noita:** `print()` writes numbers directly when the global `tostring` is the built-in function.
+  A `__tostring` metamethod for numbers (set with `debug.setmetatable(0, mt)`) has no effect on `print()`.
+- **Upstream:** commit `46a1b268` calls `tostring()` when numbers have a metatable.
+- **Safety:** both paths only read the arguments.
+- **Source:** `src/lib_base.c`.
+- **Test:** `007_print_number_tostring.lua`.
