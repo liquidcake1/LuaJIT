@@ -168,3 +168,13 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Safety:** the old code checks the type and gives an error.
 - **Source:** `src/lib_io.c`, `src/Makefile.dep`.
 - **Test:** `009_fp_seek_string.lua`.
+
+### D17. string.dump() of table templates
+
+- **Area:** `string.dump()`. The order of `pairs()` for tables made by loaded bytecode.
+- **Noita:** a template key with a dynamic value is not saved. For example, `{a = 1, b = x}` saves only `a`.
+  The size and key order of the new table are then different.
+- **Upstream:** commit `9cdd5a94` saves all template keys.
+- **Safety:** the loader reads the same format in both cases. The missing keys are set at run time.
+- **Source:** `src/lj_bcwrite.c`.
+- **Test:** `017_dump_template_tables.lua`.
