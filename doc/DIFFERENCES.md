@@ -66,3 +66,17 @@ Update this file in each commit that changes behaviour.
   The fix for `io.close()` in that commit stays. It does not need the new signatures.
 - **Source:** `src/lib_io.c`.
 - **Test:** `run.py` calls these functions from C (`runner.exe --abi`).
+
+## Reverted behaviour
+
+These changes undo an upstream commit, or give its old result with safe code.
+
+### D7. JIT narrowing of bit.tobit()
+
+- **Area:** JIT compiler, `bit.tobit()` and other bit operations of a sum.
+- **Noita:** the JIT compiler converts up to two operands of a sum to integers.
+  In a hot loop, `bit.tobit(2^53 + 1 + 1)` gives `2`. The interpreter gives `0`.
+- **Upstream:** commit `7f454aed` allows one conversion only. The compiled code gives `1`.
+- **Safety:** the change has an effect on an integer result only. Commit `e45fd4cb` (stack limit) stays.
+- **Source:** `src/lj_opt_narrow.c`.
+- **Test:** `014_tobit_narrowing.lua`.
