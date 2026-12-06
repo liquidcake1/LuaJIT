@@ -1,0 +1,9 @@
+"a\0b\13\
+\"\\\1ÿ"
+5	heLLo	x,x,x
+99	abc	4
+nil	true	string
+1-2.5-x	1
+abc|       abc|z    |
+false	true	-2147483648
+-1	2	-2	2	1	1.4142135623731

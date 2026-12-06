@@ -1,0 +1,14 @@
+1	false	case:5: attempt to perform arithmetic on a nil value
+2	false	case:6: attempt to index local 't' (a nil value)
+3	false	case:7: attempt to get length of a number value
+4	false	case:8: attempt to compare two table values
+5	false	case:9: attempt to concatenate a nil value
+6	false	table: 0xADDR
+7	false	msg
+8	false	bad argument #1 to '?' (string expected, got no value)
+9	false	bad argument #1 to '?' (table expected, got number)
+10	false	bad argument #1 to '?' (value expected)
+11	false	case:15: attempt to call method 'bad' (a nil value)
+12	false	case:16: attempt to perform arithmetic on a string value
+[string "x = = 1"]:1: unexpected symbol near '='
+[string "for i = 1 do end"]:1: ',' expected near 'do'

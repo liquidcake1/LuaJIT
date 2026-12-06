@@ -1,0 +1,3 @@
+true	ctype<struct 95>
+true	7
+false	bad argument #1 to '?' (invalid C type)
