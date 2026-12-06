@@ -118,3 +118,13 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Safety:** the old length comes from `strlen()` on the same buffer. It is never longer than the output.
 - **Source:** `src/lib_string.c`.
 - **Test:** `005_string_format_c0.lua`.
+
+### D12. tonumber("-0") gives +0
+
+- **Area:** conversion of decimal integer strings to numbers: `tonumber()` and string arithmetic.
+- **Noita:** `tonumber("-0")` and `"-0" + 0` give `+0`. `1 / tonumber("-0")` gives `inf`.
+- **Upstream:** commit `45a7e507` gives `-0`.
+- **Safety:** the old code negated a signed integer, which is undefined behavior for `-2147483648`.
+  The new code negates with unsigned arithmetic. The result is the same as the MSVC result.
+- **Source:** `src/lj_strscan.c`.
+- **Test:** `006_tonumber_minus_zero.lua`.

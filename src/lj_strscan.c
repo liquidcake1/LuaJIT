@@ -450,7 +450,8 @@ StrScanFmt lj_strscan_scan(const uint8_t *p, TValue *o, uint32_t opt)
     if (fmt == STRSCAN_INT && base == 10 &&
 	(dig < 10 || (dig == 10 && *sp <= '2' && x < 0x80000000u+neg))) {
       if ((opt & STRSCAN_OPT_TONUM)) {
-	o->n = neg ? -(double)x : (double)x;
+	/* Noita (2.0.4): negate as int32_t. Thus "-0" gives +0. */
+	o->n = (double)(neg ? (int32_t)(~x+1u) : (int32_t)x);
 	return STRSCAN_NUM;
       } else if (x == 0 && neg) {
 	o->n = -0.0;
