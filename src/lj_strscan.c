@@ -414,8 +414,11 @@ StrScanFmt lj_strscan_scan(const uint8_t *p, TValue *o, uint32_t opt)
       if (!lj_char_isdigit(*p)) return STRSCAN_ERROR;
       xx = (*p++ & 15);
       while (lj_char_isdigit(*p)) {
-	xx = xx * 10 + (*p & 15);
-	if (xx >= STRSCAN_MAXEXP) return STRSCAN_ERROR;
+	/* Noita (2.0.4): saturate a large exponent. Do not reject it.
+	** The maximum (655359) is below STRSCAN_MAXEXP. Thus the range of
+	** ex stays inside the limit of the safety fix.
+	*/
+	if (xx < 65536) xx = xx * 10 + (*p & 15);
 	p++;
       }
       ex += negx ? (int32_t)(~xx+1u) : (int32_t)xx;

@@ -138,3 +138,14 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Safety:** both paths only read the arguments.
 - **Source:** `src/lib_base.c`.
 - **Test:** `007_print_number_tostring.lua`.
+
+### D14. Large exponents in number strings
+
+- **Area:** number parsing: `tonumber()`, string arithmetic and number literals.
+- **Noita:** the exponent saturates at 655359. `tonumber("1e1048576")` gives `inf` and `tonumber("1e-1048576")` gives `0`.
+- **Upstream:** commit `e5604875` rejects an exponent of 2^20 or more. These calls give `nil`.
+- **Safety:** the saturated exponent is below the upstream limit. Thus the range of the internal exponent is the same as upstream.
+  The upstream limit on fraction digits stays. A string with more than 2^20 fraction digits gives `nil`.
+  The Noita DLL accepts it. See test `032_long_fraction.lua`.
+- **Source:** `src/lj_strscan.c`.
+- **Test:** `011_decimal_parse.lua`, `032_long_fraction.lua`.
