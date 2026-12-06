@@ -80,3 +80,12 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Safety:** the change has an effect on an integer result only. Commit `e45fd4cb` (stack limit) stays.
 - **Source:** `src/lj_opt_narrow.c`.
 - **Test:** `014_tobit_narrowing.lua`.
+
+### D8. GC step size for tables without a hash part
+
+- **Area:** garbage collector pacing. `collectgarbage("step")` and the time of finalizers.
+- **Noita:** the GC counts one hash node for a table without a hash part.
+- **Upstream:** commit `a68c4118` counts zero hash nodes. Thus a GC cycle needs fewer steps.
+- **Safety:** the change has an effect on the GC work estimate only.
+- **Source:** `src/lj_gc.c`.
+- **Test:** `012_gc_step.lua`.
