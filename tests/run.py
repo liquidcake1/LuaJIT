@@ -51,6 +51,9 @@ def header(path):
 
 
 def run(runner, dll, case, mode, workdir):
+    # Each run has its own directory. Cases make files with fixed names.
+    workdir = os.path.join(workdir, f"{os.path.basename(case)}.{mode}.{abs(hash(dll))}")
+    os.makedirs(workdir, exist_ok=True)
     env = dict(os.environ, WINEDEBUG="-all")
     imports = os.path.join(TESTS, "noita_imports.txt")
     env["NOITA_IMPORTS"] = imports
