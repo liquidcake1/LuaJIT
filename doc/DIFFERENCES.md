@@ -98,3 +98,14 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Safety:** the change removes an internal object from Lua code. This does not make the DLL less safe.
 - **Source:** `src/lib_jit.c`.
 - **Test:** `013_funcinfo_proto.lua`.
+
+### D10. Conversion of FP numbers to uint64_t
+
+- **Area:** FFI conversions to `uint64_t` in the interpreter and in JIT constant folding.
+- **Noita:** the MSVC path of 2.0.4. A negative number converts as `int64_t`.
+  `ffi.cast("uint64_t", -1)` gives `18446744073709551615ULL`.
+- **Upstream:** commit `f5d424af` uses the JIT backend rule. `ffi.cast("uint64_t", -1)` gives `9223372036854775808ULL`.
+- **Note:** compiled code gives the upstream result in both DLLs. The Noita DLL has the same difference between the interpreter and compiled code.
+- **Safety:** the change has an effect on the integer result only.
+- **Source:** `src/lj_obj.h`.
+- **Test:** `022_ffi_u64_conv.lua`.

@@ -825,7 +825,13 @@ static LJ_AINLINE int32_t lj_num2bit(lua_Number n)
 */
 static LJ_AINLINE uint64_t lj_num2u64(lua_Number n)
 {
-#if LJ_TARGET_X86ORX64 || LJ_TARGET_MIPS
+#if LJ_TARGET_X86
+  /* Noita (2.0.4) used the MSVC path. Negative numbers convert as int64_t. */
+  if (n >= 9223372036854775808.0)
+    return (uint64_t)(int64_t)(n - 18446744073709551616.0);
+  else
+    return (uint64_t)(int64_t)n;
+#elif LJ_TARGET_X86ORX64 || LJ_TARGET_MIPS
   int64_t i = (int64_t)n;
   if (i < 0) i = (int64_t)(n - 18446744073709551616.0);
   return (uint64_t)i;
