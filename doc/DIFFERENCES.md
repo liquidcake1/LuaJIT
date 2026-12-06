@@ -149,3 +149,13 @@ These changes undo an upstream commit, or give its old result with safe code.
   The Noita DLL accepts it. See test `032_long_fraction.lua`.
 - **Source:** `src/lj_strscan.c`.
 - **Test:** `011_decimal_parse.lua`, `032_long_fraction.lua`.
+
+### D15. Size and alignment of reference types
+
+- **Area:** FFI: `ffi.alignof()` and `sizeof()` in C declarations.
+- **Noita:** both measure the reference itself. `ffi.alignof("double &")` gives `4`.
+  `sizeof(double &)` in `ffi.cdef` gives `4`.
+- **Upstream:** commits `36b2962d` and `899093a9` measure the referenced type. The results are `8` and `8`.
+- **Safety:** the change has an effect on constant values only. Allocation sizes use the same values in both cases.
+- **Source:** `src/lib_ffi.c`, `src/lj_cparse.c`, `src/lj_ctype.c`, `src/lj_ctype.h`.
+- **Test:** `016_ffi_ref_sizes.lua`.
