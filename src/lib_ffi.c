@@ -65,7 +65,7 @@ static CTypeID ffi_checkctype(lua_State *L, CTState *cts, TValue *param)
 }
 
 /* Check argument for C data and return it. */
-static GCcdata *ffi_checkcdata(lua_State *L, int narg)
+LJ_NOITA_EXPORT GCcdata *ffi_checkcdata(lua_State *L, int narg)
 {
   TValue *o = L->base + narg-1;
   if (!(o < L->top && tviscdata(o)))
@@ -74,7 +74,7 @@ static GCcdata *ffi_checkcdata(lua_State *L, int narg)
 }
 
 /* Convert argument to C pointer. */
-static void *ffi_checkptr(lua_State *L, int narg, CTypeID id)
+LJ_NOITA_EXPORT void *ffi_checkptr(lua_State *L, int narg, CTypeID id)
 {
   CTState *cts = ctype_cts(L);
   TValue *o = L->base + narg-1;
@@ -86,7 +86,7 @@ static void *ffi_checkptr(lua_State *L, int narg, CTypeID id)
 }
 
 /* Convert argument to int32_t. */
-static int32_t ffi_checkint(lua_State *L, int narg)
+LJ_NOITA_EXPORT int32_t ffi_checkint(lua_State *L, int narg)
 {
   CTState *cts = ctype_cts(L);
   TValue *o = L->base + narg-1;
@@ -103,7 +103,7 @@ static int32_t ffi_checkint(lua_State *L, int narg)
 #define LJLIB_MODULE_ffi_meta
 
 /* Handle ctype __index/__newindex metamethods. */
-static int ffi_index_meta(lua_State *L, CTState *cts, CType *ct, MMS mm)
+LJ_NOITA_EXPORT int ffi_index_meta(lua_State *L, CTState *cts, CType *ct, MMS mm)
 {
   CTypeID id = ctype_typeid(cts, ct);
   cTValue *tv = lj_ctype_meta(cts, id, mm);
@@ -179,7 +179,7 @@ LJLIB_CF(ffi_meta___newindex)	LJLIB_REC(cdata_index 1)
 }
 
 /* Common handler for cdata arithmetic. */
-static int ffi_arith(lua_State *L)
+LJ_NOITA_EXPORT int ffi_arith(lua_State *L)
 {
   MMS mm = (MMS)(curr_func(L)->c.ffid - (int)FF_ffi_meta___eq + (int)MM_eq);
   return lj_carith_op(L, mm);
@@ -212,7 +212,7 @@ LJLIB_CF(ffi_meta___concat)	LJLIB_REC(cdata_arith MM_concat)
 }
 
 /* Forward declaration. */
-static int lj_cf_ffi_new(lua_State *L);
+LJ_NOITA_EXPORT int lj_cf_ffi_new(lua_State *L);
 
 LJLIB_CF(ffi_meta___call)	LJLIB_REC(cdata_call)
 {
@@ -324,7 +324,7 @@ checkgc:
   return 1;
 }
 
-static int ffi_pairs(lua_State *L, MMS mm)
+LJ_NOITA_EXPORT int ffi_pairs(lua_State *L, MMS mm)
 {
   CTState *cts = ctype_cts(L);
   CTypeID id = ffi_checkcdata(L, 1)->ctypeid;
@@ -357,7 +357,7 @@ LJLIB_PUSH("ffi") LJLIB_SET(__metatable)
 #define LJLIB_MODULE_ffi_clib
 
 /* Index C library by a name. */
-static TValue *ffi_clib_index(lua_State *L)
+LJ_NOITA_EXPORT TValue *ffi_clib_index(lua_State *L)
 {
   TValue *o = L->base;
   CLibrary *cl;
@@ -804,7 +804,7 @@ LJLIB_PUSH(top-2) LJLIB_SET(arch)
 /* ------------------------------------------------------------------------ */
 
 /* Create special weak-keyed finalizer table. */
-static GCtab *ffi_finalizer(lua_State *L)
+LJ_NOITA_EXPORT GCtab *ffi_finalizer(lua_State *L)
 {
   /* NOBARRIER: The table is new (marked white). */
   GCtab *t = lj_tab_new(L, 0, 1);
@@ -817,7 +817,7 @@ static GCtab *ffi_finalizer(lua_State *L)
 }
 
 /* Register FFI module as loaded. */
-static void ffi_register_module(lua_State *L)
+LJ_NOITA_EXPORT void ffi_register_module(lua_State *L)
 {
   cTValue *tmp = lj_tab_getstr(tabV(registry(L)), lj_str_newlit(L, "_LOADED"));
   if (tmp && tvistab(tmp)) {

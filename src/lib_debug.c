@@ -198,7 +198,7 @@ LJLIB_CF(debug_setlocal)
   return 1;
 }
 
-static int debug_getupvalue(lua_State *L, int get)
+LJ_NOITA_EXPORT int debug_getupvalue(lua_State *L, int get)
 {
   int32_t n = lj_lib_checkint(L, 2);
   const char *name;
@@ -285,7 +285,7 @@ LJLIB_CF(debug_setuservalue)
 
 static const char KEY_HOOK = 'h';
 
-static void hookf(lua_State *L, lua_Debug *ar)
+LJ_NOITA_EXPORT void hookf(lua_State *L, lua_Debug *ar)
 {
   static const char *const hooknames[] =
     {"call", "return", "line", "count", "tail return"};
@@ -300,7 +300,7 @@ static void hookf(lua_State *L, lua_Debug *ar)
   }
 }
 
-static int makemask(const char *smask, int count)
+LJ_NOITA_EXPORT int makemask(const char *smask, int count)
 {
   int mask = 0;
   if (strchr(smask, 'c')) mask |= LUA_MASKCALL;
@@ -310,7 +310,7 @@ static int makemask(const char *smask, int count)
   return mask;
 }
 
-static char *unmakemask(int mask, char *smask)
+LJ_NOITA_EXPORT char *unmakemask(int mask, char *smask)
 {
   int i = 0;
   if (mask & LUA_MASKCALL) smask[i++] = 'c';

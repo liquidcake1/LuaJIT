@@ -68,6 +68,14 @@ def run(runner, dll, case, mode, workdir):
     return re.sub(r"0x[0-9a-f]{6,8}\b", "0xADDR", out)
 
 
+def _special(runner, dll, args, workdir):
+    p = subprocess.run(["wine", runner, dll] + args, cwd=workdir,
+                       env=dict(os.environ, WINEDEBUG="-all"),
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                       timeout=180)
+    return p.stdout.decode("latin-1").replace("\r\n", "\n")
+
+
 def read(path):
     try:
         with open(path) as f:
@@ -95,6 +103,7 @@ def main():
                     help="show the output of both DLLs for each case")
     ap.add_argument("cases", nargs="*")
     a = ap.parse_args()
+    a.dll, a.orig = os.path.abspath(a.dll), os.path.abspath(a.orig)
 
     out = os.path.join(TOP, "build", "tests")
     runner = build_runner(out)
@@ -120,6 +129,17 @@ def main():
     res = {k: v.result() for k, v in jobs.items()}
 
     fails = 0
+    # Noita imports these symbols. Noita calls the io_* ones with FILE *.
+    imports = os.path.join(TESTS, "noita_imports.txt")
+    for what, args in (("exports", ["--exports", imports]), ("abi", ["--abi"])):
+        new = _special(runner, a.dll, args, work)
+        want = _special(runner, a.orig, args, work) if have_orig else None
+        ok = new.endswith("0 missing\n") if what == "exports" else \
+            (want is None or new == want)
+        fails += 0 if ok else 1
+        print(f"{'PASS' if ok else 'FAIL'}  {what}")
+        if not ok:
+            print("  " + new.rstrip().replace("\n", "\n  "))
     for c in cases:
         meta = header(os.path.join(cdir, c))
         cat = meta.get("category", "base")

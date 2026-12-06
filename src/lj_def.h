@@ -329,6 +329,11 @@ static LJ_AINLINE uint32_t lj_getu32(const void *v)
 #define LJ_FUNCA_NORET	LJ_FUNCA LJ_NORET
 #define LJ_ASMF_NORET	LJ_ASMF LJ_NORET
 
+/* Library functions that Noita imports by name. src/lua51_noita.def
+** exports them. They need external linkage, but no other attribute.
+*/
+#define LJ_NOITA_EXPORT
+
 /* Runtime assertions. */
 #ifdef lua_assert
 #define check_exp(c, e)		(lua_assert(c), (e))

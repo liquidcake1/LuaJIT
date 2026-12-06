@@ -1,0 +1,11 @@
+75
+981173106
+1971-01-01 00:00:00	6	nil
+number	C
+tb	C
+true	true
+4	8	true	true
+ctype<int [3]>	true
+nil	
+	no file './no_such_module_x.lua'
+false	'package.loaders' must be a table

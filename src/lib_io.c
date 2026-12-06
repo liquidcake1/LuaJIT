@@ -43,7 +43,7 @@ typedef struct IOFileUD {
 
 /* -- Open/close helpers -------------------------------------------------- */
 
-static IOFileUD *io_tofilep(lua_State *L)
+LJ_NOITA_EXPORT IOFileUD *io_tofilep(lua_State *L)
 {
   if (!(L->base < L->top && tvisudata(L->base) &&
 	udataV(L->base)->udtype == UDTYPE_IO_FILE))
@@ -51,7 +51,7 @@ static IOFileUD *io_tofilep(lua_State *L)
   return (IOFileUD *)uddata(udataV(L->base));
 }
 
-static IOFileUD *io_tofile(lua_State *L)
+LJ_NOITA_EXPORT IOFileUD *io_tofile(lua_State *L)
 {
   IOFileUD *iof = io_tofilep(L);
   if (iof->fp == NULL)
@@ -59,15 +59,16 @@ static IOFileUD *io_tofile(lua_State *L)
   return iof;
 }
 
-static IOFileUD *io_stdfile(lua_State *L, ptrdiff_t id)
+/* Noita calls the exported io_* functions with the 2.0.4 signatures. */
+LJ_NOITA_EXPORT FILE *io_stdfile(lua_State *L, ptrdiff_t id)
 {
   IOFileUD *iof = IOSTDF_IOF(L, id);
   if (iof->fp == NULL)
     lj_err_caller(L, LJ_ERR_IOSTDCL);
-  return iof;
+  return iof->fp;
 }
 
-static IOFileUD *io_file_new(lua_State *L)
+LJ_NOITA_EXPORT IOFileUD *io_file_new(lua_State *L)
 {
   IOFileUD *iof = (IOFileUD *)lua_newuserdata(L, sizeof(IOFileUD));
   GCudata *ud = udataV(L->top-1);
@@ -79,7 +80,7 @@ static IOFileUD *io_file_new(lua_State *L)
   return iof;
 }
 
-static IOFileUD *io_file_open(lua_State *L, const char *mode)
+LJ_NOITA_EXPORT IOFileUD *io_file_open(lua_State *L, const char *mode)
 {
   const char *fname = strdata(lj_lib_checkstr(L, 1));
   IOFileUD *iof = io_file_new(L);
@@ -89,7 +90,7 @@ static IOFileUD *io_file_open(lua_State *L, const char *mode)
   return iof;
 }
 
-static int io_file_close(lua_State *L, IOFileUD *iof)
+LJ_NOITA_EXPORT int io_file_close(lua_State *L, IOFileUD *iof)
 {
   int ok;
   if ((iof->type & IOFILE_TYPE_MASK) == IOFILE_TYPE_FILE) {
@@ -122,7 +123,7 @@ static int io_file_close(lua_State *L, IOFileUD *iof)
 
 /* -- Read/write helpers -------------------------------------------------- */
 
-static int io_file_readnum(lua_State *L, FILE *fp)
+LJ_NOITA_EXPORT int io_file_readnum(lua_State *L, FILE *fp)
 {
   lua_Number d;
   if (fscanf(fp, LUA_NUMBER_SCAN, &d) == 1) {
@@ -141,7 +142,7 @@ static int io_file_readnum(lua_State *L, FILE *fp)
   }
 }
 
-static int io_file_readline(lua_State *L, FILE *fp, MSize chop)
+LJ_NOITA_EXPORT int io_file_readline(lua_State *L, FILE *fp, MSize chop)
 {
   MSize m = LUAL_BUFFERSIZE, n = 0, ok = 0;
   char *buf;
@@ -158,7 +159,7 @@ static int io_file_readline(lua_State *L, FILE *fp, MSize chop)
   return (int)ok;
 }
 
-static void io_file_readall(lua_State *L, FILE *fp)
+LJ_NOITA_EXPORT void io_file_readall(lua_State *L, FILE *fp)
 {
   MSize m, n;
   for (m = LUAL_BUFFERSIZE, n = 0; ; m += m) {
@@ -172,7 +173,7 @@ static void io_file_readall(lua_State *L, FILE *fp)
   }
 }
 
-static int io_file_readlen(lua_State *L, FILE *fp, MSize m)
+LJ_NOITA_EXPORT int io_file_readlen(lua_State *L, FILE *fp, MSize m)
 {
   if (m) {
     char *buf = lj_str_needbuf(L, &G(L)->tmpbuf, m);
@@ -188,9 +189,8 @@ static int io_file_readlen(lua_State *L, FILE *fp, MSize m)
   }
 }
 
-static int io_file_read(lua_State *L, IOFileUD *iof, int start)
+LJ_NOITA_EXPORT int io_file_read(lua_State *L, FILE *fp, int start)
 {
-  FILE *fp = iof->fp;
   int ok, n, nargs = (int)(L->top - L->base) - start;
   clearerr(fp);
   if (nargs == 0) {
@@ -227,9 +227,8 @@ static int io_file_read(lua_State *L, IOFileUD *iof, int start)
   return n - start;
 }
 
-static int io_file_write(lua_State *L, IOFileUD *iof, int start)
+LJ_NOITA_EXPORT int io_file_write(lua_State *L, FILE *fp, int start)
 {
-  FILE *fp = iof->fp;
   cTValue *tv;
   int status = 1;
   for (tv = L->base+start; tv < L->top; tv++) {
@@ -256,7 +255,7 @@ static int io_file_write(lua_State *L, IOFileUD *iof, int start)
   return luaL_fileresult(L, status, NULL);
 }
 
-static int io_file_iter(lua_State *L)
+LJ_NOITA_EXPORT int io_file_iter(lua_State *L)
 {
   GCfunc *fn = curr_func(L);
   IOFileUD *iof = uddata(udataV(&fn->c.upvalue[0]));
@@ -269,7 +268,7 @@ static int io_file_iter(lua_State *L)
     memcpy(L->top, &fn->c.upvalue[1], n*sizeof(TValue));
     L->top += n;
   }
-  n = io_file_read(L, iof, 0);
+  n = io_file_read(L, iof->fp, 0);
   if (ferror(iof->fp))
     lj_err_callermsg(L, strVdata(L->top-2));
   if (tvisnil(L->base) && (iof->type & IOFILE_FLAG_CLOSE)) {
@@ -307,12 +306,12 @@ LJLIB_CF(io_method_close)
 
 LJLIB_CF(io_method_read)
 {
-  return io_file_read(L, io_tofile(L), 1);
+  return io_file_read(L, io_tofile(L)->fp, 1);
 }
 
 LJLIB_CF(io_method_write)		LJLIB_REC(io_write 0)
 {
-  return io_file_write(L, io_tofile(L), 1);
+  return io_file_write(L, io_tofile(L)->fp, 1);
 }
 
 LJLIB_CF(io_method_flush)		LJLIB_REC(io_flush 0)
@@ -467,7 +466,7 @@ LJLIB_CF(io_write)		LJLIB_REC(io_write GCROOT_IO_OUTPUT)
 
 LJLIB_CF(io_flush)		LJLIB_REC(io_flush GCROOT_IO_OUTPUT)
 {
-  return luaL_fileresult(L, fflush(io_stdfile(L, GCROOT_IO_OUTPUT)->fp) == 0, NULL);
+  return luaL_fileresult(L, fflush(io_stdfile(L, GCROOT_IO_OUTPUT)) == 0, NULL);
 }
 
 static int io_std_getset(lua_State *L, ptrdiff_t id, const char *mode)

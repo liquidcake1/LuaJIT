@@ -41,14 +41,14 @@ static void ll_unloadlib(void *lib)
   dlclose(lib);
 }
 
-static void *ll_load(lua_State *L, const char *path, int gl)
+LJ_NOITA_EXPORT void *ll_load(lua_State *L, const char *path, int gl)
 {
   void *lib = dlopen(path, RTLD_NOW | (gl ? RTLD_GLOBAL : RTLD_LOCAL));
   if (lib == NULL) lua_pushstring(L, dlerror());
   return lib;
 }
 
-static lua_CFunction ll_sym(lua_State *L, void *lib, const char *sym)
+LJ_NOITA_EXPORT lua_CFunction ll_sym(lua_State *L, void *lib, const char *sym)
 {
   lua_CFunction f = (lua_CFunction)dlsym(lib, sym);
   if (f == NULL) lua_pushstring(L, dlerror());
@@ -78,7 +78,7 @@ BOOL WINAPI GetModuleHandleExA(DWORD, LPCSTR, HMODULE*);
 
 #undef setprogdir
 
-static void setprogdir(lua_State *L)
+LJ_NOITA_EXPORT void setprogdir(lua_State *L)
 {
   char buff[MAX_PATH + 1];
   char *lb;
@@ -93,7 +93,7 @@ static void setprogdir(lua_State *L)
   }
 }
 
-static void pusherror(lua_State *L)
+LJ_NOITA_EXPORT void pusherror(lua_State *L)
 {
   DWORD error = GetLastError();
   char buffer[128];
@@ -109,7 +109,7 @@ static void ll_unloadlib(void *lib)
   FreeLibrary((HINSTANCE)lib);
 }
 
-static void *ll_load(lua_State *L, const char *path, int gl)
+LJ_NOITA_EXPORT void *ll_load(lua_State *L, const char *path, int gl)
 {
   HINSTANCE lib = LoadLibraryA(path);
   if (lib == NULL) pusherror(L);
@@ -117,7 +117,7 @@ static void *ll_load(lua_State *L, const char *path, int gl)
   return lib;
 }
 
-static lua_CFunction ll_sym(lua_State *L, void *lib, const char *sym)
+LJ_NOITA_EXPORT lua_CFunction ll_sym(lua_State *L, void *lib, const char *sym)
 {
   lua_CFunction f = (lua_CFunction)GetProcAddress((HINSTANCE)lib, sym);
   if (f == NULL) pusherror(L);
@@ -150,14 +150,14 @@ static void ll_unloadlib(void *lib)
   UNUSED(lib);
 }
 
-static void *ll_load(lua_State *L, const char *path, int gl)
+LJ_NOITA_EXPORT void *ll_load(lua_State *L, const char *path, int gl)
 {
   UNUSED(path); UNUSED(gl);
   lua_pushliteral(L, DLMSG);
   return NULL;
 }
 
-static lua_CFunction ll_sym(lua_State *L, void *lib, const char *sym)
+LJ_NOITA_EXPORT lua_CFunction ll_sym(lua_State *L, void *lib, const char *sym)
 {
   UNUSED(lib); UNUSED(sym);
   lua_pushliteral(L, DLMSG);
@@ -174,7 +174,7 @@ static const char *ll_bcsym(void *lib, const char *sym)
 
 /* ------------------------------------------------------------------------ */
 
-static void **ll_register(lua_State *L, const char *path)
+LJ_NOITA_EXPORT void **ll_register(lua_State *L, const char *path)
 {
   void **plib;
   lua_pushfstring(L, "LOADLIB: %s", path);
@@ -194,7 +194,7 @@ static void **ll_register(lua_State *L, const char *path)
   return plib;
 }
 
-static const char *mksymname(lua_State *L, const char *modname,
+LJ_NOITA_EXPORT const char *mksymname(lua_State *L, const char *modname,
 			     const char *prefix)
 {
   const char *funcname;
@@ -206,7 +206,7 @@ static const char *mksymname(lua_State *L, const char *modname,
   return funcname;
 }
 
-static int ll_loadfunc(lua_State *L, const char *path, const char *name, int r)
+LJ_NOITA_EXPORT int ll_loadfunc(lua_State *L, const char *path, const char *name, int r)
 {
   void **reg;
   if (strlen(path) >= 4096) {
@@ -240,7 +240,7 @@ static int ll_loadfunc(lua_State *L, const char *path, const char *name, int r)
   }
 }
 
-static int lj_cf_package_loadlib(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_loadlib(lua_State *L)
 {
   const char *path = luaL_checkstring(L, 1);
   const char *init = luaL_checkstring(L, 2);
@@ -255,7 +255,7 @@ static int lj_cf_package_loadlib(lua_State *L)
   }
 }
 
-static int lj_cf_package_unloadlib(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_unloadlib(lua_State *L)
 {
   void **lib = (void **)luaL_checkudata(L, 1, "_LOADLIB");
   if (*lib) ll_unloadlib(*lib);
@@ -273,7 +273,7 @@ static int readable(const char *filename)
   return 1;
 }
 
-static const char *pushnexttemplate(lua_State *L, const char *path)
+LJ_NOITA_EXPORT const char *pushnexttemplate(lua_State *L, const char *path)
 {
   const char *l;
   while (*path == *LUA_PATHSEP) path++;  /* skip separators */
@@ -284,7 +284,7 @@ static const char *pushnexttemplate(lua_State *L, const char *path)
   return l;
 }
 
-static const char *searchpath (lua_State *L, const char *name,
+LJ_NOITA_EXPORT const char *searchpath (lua_State *L, const char *name,
 			       const char *path, const char *sep,
 			       const char *dirsep)
 {
@@ -306,7 +306,7 @@ static const char *searchpath (lua_State *L, const char *name,
   return NULL;  /* not found */
 }
 
-static int lj_cf_package_searchpath(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_searchpath(lua_State *L)
 {
   const char *f = searchpath(L, luaL_checkstring(L, 1),
 				luaL_checkstring(L, 2),
@@ -321,7 +321,7 @@ static int lj_cf_package_searchpath(lua_State *L)
   }
 }
 
-static const char *findfile(lua_State *L, const char *name,
+LJ_NOITA_EXPORT const char *findfile(lua_State *L, const char *name,
 			    const char *pname)
 {
   const char *path;
@@ -332,13 +332,13 @@ static const char *findfile(lua_State *L, const char *name,
   return searchpath(L, name, path, ".", LUA_DIRSEP);
 }
 
-static void loaderror(lua_State *L, const char *filename)
+LJ_NOITA_EXPORT void loaderror(lua_State *L, const char *filename)
 {
   luaL_error(L, "error loading module " LUA_QS " from file " LUA_QS ":\n\t%s",
 	     lua_tostring(L, 1), filename, lua_tostring(L, -1));
 }
 
-static int lj_cf_package_loader_lua(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_loader_lua(lua_State *L)
 {
   const char *filename;
   const char *name = luaL_checkstring(L, 1);
@@ -349,7 +349,7 @@ static int lj_cf_package_loader_lua(lua_State *L)
   return 1;  /* library loaded successfully */
 }
 
-static int lj_cf_package_loader_c(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_loader_c(lua_State *L)
 {
   const char *name = luaL_checkstring(L, 1);
   const char *filename = findfile(L, name, "cpath");
@@ -359,7 +359,7 @@ static int lj_cf_package_loader_c(lua_State *L)
   return 1;  /* library loaded successfully */
 }
 
-static int lj_cf_package_loader_croot(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_loader_croot(lua_State *L)
 {
   const char *filename;
   const char *name = luaL_checkstring(L, 1);
@@ -378,7 +378,7 @@ static int lj_cf_package_loader_croot(lua_State *L)
   return 1;
 }
 
-static int lj_cf_package_loader_preload(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_loader_preload(lua_State *L)
 {
   const char *name = luaL_checkstring(L, 1);
   lua_getfield(L, LUA_ENVIRONINDEX, "preload");
@@ -399,7 +399,7 @@ static int lj_cf_package_loader_preload(lua_State *L)
 static const int sentinel_ = 0;
 #define sentinel	((void *)&sentinel_)
 
-static int lj_cf_package_require(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_require(lua_State *L)
 {
   const char *name = luaL_checkstring(L, 1);
   int i;
@@ -448,7 +448,7 @@ static int lj_cf_package_require(lua_State *L)
 
 /* ------------------------------------------------------------------------ */
 
-static void setfenv(lua_State *L)
+LJ_NOITA_EXPORT void setfenv(lua_State *L)
 {
   lua_Debug ar;
   if (lua_getstack(L, 1, &ar) == 0 ||
@@ -460,7 +460,7 @@ static void setfenv(lua_State *L)
   lua_pop(L, 1);
 }
 
-static void dooptions(lua_State *L, int n)
+LJ_NOITA_EXPORT void dooptions(lua_State *L, int n)
 {
   int i;
   for (i = 2; i <= n; i++) {
@@ -470,7 +470,7 @@ static void dooptions(lua_State *L, int n)
   }
 }
 
-static void modinit(lua_State *L, const char *modname)
+LJ_NOITA_EXPORT void modinit(lua_State *L, const char *modname)
 {
   const char *dot;
   lua_pushvalue(L, -1);
@@ -484,7 +484,7 @@ static void modinit(lua_State *L, const char *modname)
   lua_setfield(L, -2, "_PACKAGE");
 }
 
-static int lj_cf_package_module(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_module(lua_State *L)
 {
   const char *modname = luaL_checkstring(L, 1);
   int loaded = lua_gettop(L) + 1;  /* index of _LOADED table */
@@ -512,7 +512,7 @@ static int lj_cf_package_module(lua_State *L)
   return 0;
 }
 
-static int lj_cf_package_seeall(lua_State *L)
+LJ_NOITA_EXPORT int lj_cf_package_seeall(lua_State *L)
 {
   luaL_checktype(L, 1, LUA_TTABLE);
   if (!lua_getmetatable(L, 1)) {
@@ -529,7 +529,7 @@ static int lj_cf_package_seeall(lua_State *L)
 
 #define AUXMARK		"\1"
 
-static void setpath(lua_State *L, const char *fieldname, const char *envname,
+LJ_NOITA_EXPORT void setpath(lua_State *L, const char *fieldname, const char *envname,
 		    const char *def, int noenv)
 {
 #if LJ_TARGET_CONSOLE

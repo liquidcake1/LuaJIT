@@ -45,3 +45,24 @@ Update this file in each commit that changes behaviour.
 - **Upstream:** the default mingw flags for x86 use x87 code. It gives different `math.random()` sequences.
 - **Source:** `build.sh` (`-msse -msse2 -mfpmath=sse`).
 - **Test:** `003_math_random.lua`.
+
+## Exports and ABI
+
+### D5. Internal functions are exported
+
+- **Area:** DLL export table.
+- **Noita:** Noita imports 116 internal functions by name, for example `lj_cf_os_time`, `io_file_read` and `ll_load`.
+  The Noita DLL exports them. All 172 imported symbols are in `src/lua51_noita.def`.
+- **Upstream:** these functions are `static`. The DLL exports only the Lua C API.
+- **Source:** `src/lua51_noita.def`, `LJ_NOITA_EXPORT` in `src/lj_def.h`, `LJLIB_CF` in `src/lj_lib.h`, `src/Makefile`.
+- **Test:** `run.py` checks the exports. `031_noita_internal_calls.lua` calls the `lj_cf_*` functions.
+
+### D6. Signatures of io_stdfile, io_file_read and io_file_write
+
+- **Area:** C ABI of exported functions.
+- **Noita:** `FILE *io_stdfile(lua_State *, ptrdiff_t)`, `int io_file_read(lua_State *, FILE *, int)`,
+  `int io_file_write(lua_State *, FILE *, int)`.
+- **Upstream:** commit `8430f774` changed `FILE *` to `IOFileUD *` in these three functions.
+  The fix for `io.close()` in that commit stays. It does not need the new signatures.
+- **Source:** `src/lib_io.c`.
+- **Test:** `run.py` calls these functions from C (`runner.exe --abi`).

@@ -4,6 +4,7 @@
 ** Usage:
 **   runner.exe <dll> <script.lua> [interp|hot|default]
 **   runner.exe <dll> --exports <symbols.txt>
+**   runner.exe <dll> --abi
 **
 ** The runner loads the DLL at run time. Thus one runner binary can test
 ** the original Noita DLL and the patched DLL with the same code.
@@ -119,6 +120,50 @@ static int check_exports(const char *listfn)
   return missing ? 1 : 0;
 }
 
+/* Call exported io_* functions with the 2.0.4 signatures, as Noita can.
+** The runner and the DLL share MSVCR120. Thus a FILE * is valid in both.
+*/
+#define GCROOT_IO_OUTPUT_ID	37	/* GCROOT_IO_OUTPUT for x86, no 5.2. */
+
+static void print_top(lua_State *L, int n)
+{
+  p_lua_getfield(L, LUA_GLOBALSINDEX, "print");
+  p_lua_insert(L, -(n+1));
+  p_lua_pcall(L, n, 0, 0);
+}
+
+static int abi_test(void)
+{
+  int (*p_io_file_write)(lua_State *, FILE *, int) = need("io_file_write");
+  int (*p_io_file_read)(lua_State *, FILE *, int) = need("io_file_read");
+  FILE *(*p_io_stdfile)(lua_State *, ptrdiff_t) = need("io_stdfile");
+  lua_State *L = p_luaL_newstate();
+  FILE *fp = fopen("abi_test.tmp", "w+b");
+  int n;
+  if (!fp) { printf("cannot open abi_test.tmp\n"); return 2; }
+  p_luaL_openlibs(L);
+  p_lua_pushstring(L, "12 abc");
+  p_lua_pushstring(L, "\nsecond line\n");
+  n = p_io_file_write(L, fp, 0);
+  print_top(L, n);
+  p_lua_settop(L, 0);
+  rewind(fp);
+  p_lua_pushstring(L, "*n");
+  p_lua_pushstring(L, "*l");
+  p_lua_pushstring(L, "*l");
+  p_lua_pushstring(L, "*l");
+  n = p_io_file_read(L, fp, 0);
+  print_top(L, n);
+  p_lua_settop(L, 0);
+  p_lua_pushstring(L, p_io_stdfile(L, GCROOT_IO_OUTPUT_ID) ? "stdout ok" : "stdout NULL");
+  print_top(L, 1);
+  fclose(fp);
+  remove("abi_test.tmp");
+  run(L, "io.stdout:flush()", 17, "=flush");
+  p_lua_close(L);
+  return 0;
+}
+
 int main(int argc, char **argv)
 {
   lua_State *L;
@@ -131,7 +176,12 @@ int main(int argc, char **argv)
     fprintf(stderr, "usage: runner <dll> <script.lua> [mode]\n");
     return 2;
   }
-  dll = LoadLibraryA(argv[1]);
+  /* A relative name would search the runner directory first. */
+  {
+    char full[MAX_PATH];
+    if (!GetFullPathNameA(argv[1], MAX_PATH, full, NULL)) return 2;
+    dll = LoadLibraryA(full);
+  }
   if (!dll) { fprintf(stderr, "runner: cannot load %s\n", argv[1]); return 2; }
   if (strcmp(argv[2], "--exports") == 0 && argc > 3)
     return check_exports(argv[3]);
@@ -147,6 +197,8 @@ int main(int argc, char **argv)
   p_lua_pushcclosure = need("lua_pushcclosure");
   p_lua_pushstring = need("lua_pushstring");
   p_lua_close = need("lua_close");
+  if (strcmp(argv[2], "--abi") == 0)
+    return abi_test();
 
   L = p_luaL_newstate();
   p_luaL_openlibs(L);
