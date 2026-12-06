@@ -109,3 +109,12 @@ These changes undo an upstream commit, or give its old result with safe code.
 - **Safety:** the change has an effect on the integer result only.
 - **Source:** `src/lj_obj.h`.
 - **Test:** `022_ffi_u64_conv.lua`.
+
+### D11. string.format() with "%c" and 0
+
+- **Area:** `string.format()`.
+- **Noita:** the output of each conversion stops at the first zero byte. `string.format("a%cb", 0)` gives `ab`.
+- **Upstream:** commit `430d9f8f` keeps the zero byte. The result is `a\0b`.
+- **Safety:** the old length comes from `strlen()` on the same buffer. It is never longer than the output.
+- **Source:** `src/lib_string.c`.
+- **Test:** `005_string_format_c0.lua`.
