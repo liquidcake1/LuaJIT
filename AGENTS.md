@@ -12,6 +12,8 @@ Read these files before you start:
 - [doc/behaviour-catalogue.md](doc/behaviour-catalogue.md): the class of each upstream commit.
 - [doc/identification.md](doc/identification.md): how the Noita build was found.
 - `doc/SECURITY.md`: the security fixes. This file is local. It is not in Git.
+  To make it again, read each new upstream commit and give it a class.
+  Then make sure that each class S commit is an ancestor of `HEAD` and that no commit reverts it.
 
 ## Writing
 
@@ -36,7 +38,7 @@ Read these files before you start:
 1. Before you revert an upstream commit, find it in `doc/SECURITY.md`.
 2. Do not remove a security fix.
    If the old result is necessary, make the old result with safe code.
-3. Do not revert a JIT compiler fix. See the rule in `doc/behaviour-catalogue.md`.
+3. Do not revert a JIT compiler fix, unless it obeys the rule in `doc/behaviour-catalogue.md`.
 4. Show each difference with a test before you change the code.
    Run the test with the Noita DLL and with the upstream build.
 
